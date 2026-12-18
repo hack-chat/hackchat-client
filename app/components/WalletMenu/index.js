@@ -16,6 +16,7 @@ import {
 import {
   makeSelectWallets,
   makeSelectConnectedTo,
+  makeSelectVerifiedWallet,
   makeSelectWaitingOnWallet,
 } from 'containers/WalletLayer/selectors';
 
@@ -37,11 +38,13 @@ export function WalletMenu({
   doToggle,
   uiWallets,
   connectedAccount,
+  verifiedWallet,
   isWaiting,
   onConnectWallet,
   onSetSelectedAccount,
 }) {
   const [isAccountModalOpen, setAccountModalOpen] = useState(false);
+  const [pendingWalletName, setPendingWalletName] = useState(null);
 
   const signInWithLabel = intl.formatMessage(messages.signInWithLabel);
   const selectAccountLabel = intl.formatMessage(messages.selectAccountLabel);
@@ -49,10 +52,26 @@ export function WalletMenu({
   const installNotice = intl.formatMessage(messages.installWalletNotice);
 
   useEffect(() => {
+    if (!isWaiting) {
+      setPendingWalletName(null);
+    }
+  }, [isWaiting]);
+
+  useEffect(() => {
     if (connectedAccount && connectedAccount.accounts.length > 0) {
       const { accounts } = connectedAccount;
+      let matchingAccount = null;
 
-      if (accounts.length === 1) {
+      if (verifiedWallet) {
+        matchingAccount = accounts.find(
+          (acc) => acc.address === verifiedWallet,
+        );
+      }
+
+      if (matchingAccount) {
+        onSetSelectedAccount(matchingAccount);
+        doToggle(false);
+      } else if (accounts.length === 1) {
         onSetSelectedAccount(accounts[0]);
         doToggle(false);
       } else if (accounts.length > 1) {
@@ -60,25 +79,39 @@ export function WalletMenu({
         setAccountModalOpen(true);
       }
     }
-  }, [connectedAccount, onSetSelectedAccount, doToggle]);
+  }, [connectedAccount, verifiedWallet, onSetSelectedAccount, doToggle]);
 
   const connectButtons = uiWallets.map((wallet, i) => {
     const isConnected =
       connectedAccount && connectedAccount.name === wallet.name;
     const isDisabled =
       (connectedAccount && connectedAccount.name !== wallet.name) || isWaiting;
+    const showSpinner =
+      isWaiting && (pendingWalletName === wallet.name || isConnected);
 
     return (
       <Item
         key={i}
         $isDisabled={isDisabled}
         onClick={() => {
-          if (!isConnected && !isDisabled) {
-            onConnectWallet(wallet.name);
+          if (isDisabled) return;
+
+          if (isConnected) {
+            if (connectedAccount.accounts.length > 1) {
+              doToggle(false);
+              setAccountModalOpen(true);
+            } else if (connectedAccount.accounts.length === 1) {
+              onSetSelectedAccount(connectedAccount.accounts[0]);
+              doToggle(false);
+            }
+            return;
           }
+
+          setPendingWalletName(wallet.name);
+          onConnectWallet(wallet.name);
         }}
       >
-        {isWaiting && isConnected ? (
+        {showSpinner ? (
           <TinyLoadingIndicator />
         ) : (
           <WalletIcon src={wallet.icon} alt={`${wallet.name} icon`} />
@@ -142,6 +175,7 @@ WalletMenu.propTypes = {
   doToggle: PropTypes.func.isRequired,
   uiWallets: PropTypes.array,
   connectedAccount: PropTypes.oneOfType([PropTypes.bool, PropTypes.object]),
+  verifiedWallet: PropTypes.oneOfType([PropTypes.bool, PropTypes.string]),
   isWaiting: PropTypes.bool,
   onConnectWallet: PropTypes.func,
   onSetSelectedAccount: PropTypes.func,
@@ -150,6 +184,7 @@ WalletMenu.propTypes = {
 const mapStateToProps = createStructuredSelector({
   uiWallets: makeSelectWallets(),
   connectedAccount: makeSelectConnectedTo(),
+  verifiedWallet: makeSelectVerifiedWallet(),
   isWaiting: makeSelectWaitingOnWallet(),
 });
 

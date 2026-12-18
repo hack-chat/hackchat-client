@@ -234,6 +234,7 @@
   "hcclient.generic.usernameColor": "Your Color",
   "hcclient.wallet.connectionRejectedError": "you canceled the connection",
   "hcclient.wallet.disconnectedNotice": "wallet disconnected",
+  "hcclient.wallet.reconnectRequired": "reconnect your wallet to sign this transaction",
   "hcclient.wallet.signRejectedError": "you canceled the sign in",
   "hcclient.wallet.tokenSent": "transaction success!",
   "hcclient.wallet.unknownError": "wallet unknown",

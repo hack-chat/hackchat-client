@@ -234,6 +234,7 @@
   "hcclient.generic.usernameColor": "Sinun värisi",
   "hcclient.wallet.connectionRejectedError": "Peruutit yhteyden",
   "hcclient.wallet.disconnectedNotice": "Lompakon yhteys katkaistu",
+  "hcclient.wallet.reconnectRequired": "yhdistä lompakkosi uudelleen allekirjoittaaksesi tämän tapahtuman",
   "hcclient.wallet.signRejectedError": "Peruutit kirjautumisen",
   "hcclient.wallet.tokenSent": "Tapahtuma onnistui!",
   "hcclient.wallet.unknownError": "Tuntematon lompakko",

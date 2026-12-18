@@ -60,6 +60,15 @@ const makeSelectPendingSignRequest = () =>
     (substate) => substate.pendingSignRequest,
   );
 
+/**
+ * Get server-verified wallet address from session
+ */
+const makeSelectVerifiedWallet = () =>
+  createSelector(
+    selectWalletLayerDomain,
+    (substate) => substate.verifiedWallet,
+  );
+
 export default makeSelectWallets;
 export {
   selectWalletLayerDomain,
@@ -70,4 +79,5 @@ export {
   makeSelectWaitingOnWallet,
   makeSelectAuthToken,
   makeSelectPendingSignRequest,
+  makeSelectVerifiedWallet,
 };

@@ -234,6 +234,7 @@
   "hcclient.generic.usernameColor": "Sua cor",
   "hcclient.wallet.connectionRejectedError": "Você cancelou a conexão",
   "hcclient.wallet.disconnectedNotice": "Carteira desconectada",
+  "hcclient.wallet.reconnectRequired": "reconecte sua carteira para assinar esta transação",
   "hcclient.wallet.signRejectedError": "Você cancelou o login",
   "hcclient.wallet.tokenSent": "Transação bem-sucedida!",
   "hcclient.wallet.unknownError": "Carteira desconhecida",

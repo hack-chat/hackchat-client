@@ -71,6 +71,7 @@ import {
 import {
   makeSelectConnectedTo,
   makeSelectConnectedAccount,
+  makeSelectVerifiedWallet,
   makeSelectPendingSignRequest,
 } from 'containers/WalletLayer/selectors';
 
@@ -183,6 +184,7 @@ export function HomePage({
   intl,
   connectedTo,
   connectedAccount,
+  verifiedWallet,
   onDisconnectWallet,
   pendingSignRequest,
   onSignMessageRequest,
@@ -537,6 +539,11 @@ export function HomePage({
 
   const handleTxAttemptClick = useCallback(
     (payload) => {
+      if (!hasLiveWalletProvider) {
+        setWalletModalOpen(true);
+        return;
+      }
+
       if (suppressTxWarning) {
         onDoTransfer(payload.tx);
       } else {
@@ -544,7 +551,7 @@ export function HomePage({
         setTxToWarn(payload);
       }
     },
-    [suppressTxWarning, onDoTransfer],
+    [hasLiveWalletProvider, suppressTxWarning, onDoTransfer],
   );
 
   const handleMenuCommand = useCallback(
@@ -1087,6 +1094,11 @@ export function HomePage({
     showChatRef.current = showChat;
   }, [showChat]);
 
+  const walletAddress =
+    (connectedAccount && connectedAccount.address) || verifiedWallet || '';
+  const isWalletConnected = Boolean(walletAddress);
+  const hasLiveWalletProvider = Boolean(connectedTo && connectedAccount);
+
   return (
     <MainContainer onWheel={handleGlobalWheel}>
       <Helmet>
@@ -1109,8 +1121,8 @@ export function HomePage({
           onCommandClick={handleMenuCommand}
           onOpenLocaleModal={onOpenLocaleModal}
           onOpenWalletModal={() => setWalletModalOpen(true)}
-          isWalletConnected={!!connectedTo}
-          walletAddress={connectedAccount ? connectedAccount.address : ''}
+          isWalletConnected={isWalletConnected}
+          walletAddress={walletAddress}
           onDisconnectWallet={onDisconnectWallet}
           onLeaveChannel={handleLeaveChannel}
           isMobile={isMobile}
@@ -1141,7 +1153,7 @@ export function HomePage({
                 onTxAttemptClick={handleTxAttemptClick}
                 intl={intl}
                 externalScrollRef={chatScrollRefs.current[chanName]}
-                isWalletConnected={!!connectedTo}
+                isWalletConnected={isWalletConnected}
                 isMobile={isMobile}
                 isSimpleSearchOpen={isSimpleSearchOpen}
                 onToggleMainMenu={() => {
@@ -1457,6 +1469,7 @@ HomePage.propTypes = {
   intl: PropTypes.object.isRequired,
   connectedTo: PropTypes.oneOfType([PropTypes.bool, PropTypes.object]),
   connectedAccount: PropTypes.oneOfType([PropTypes.bool, PropTypes.object]),
+  verifiedWallet: PropTypes.oneOfType([PropTypes.bool, PropTypes.string]),
   onDisconnectWallet: PropTypes.func,
   pendingSignRequest: PropTypes.oneOfType([PropTypes.bool, PropTypes.object]),
   onSignMessageRequest: PropTypes.func,
@@ -1484,6 +1497,7 @@ const mapStateToProps = createStructuredSelector({
   isLocaleModalOpen: makeSelectIsLocaleModalOpen(),
   connectedTo: makeSelectConnectedTo(),
   connectedAccount: makeSelectConnectedAccount(),
+  verifiedWallet: makeSelectVerifiedWallet(),
   pendingSignRequest: makeSelectPendingSignRequest(),
   sessionReady: makeSelectSessionReady(),
   pendingCaptcha: makeSelectPendingCaptcha(),

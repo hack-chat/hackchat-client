@@ -234,6 +234,7 @@
   "hcclient.generic.usernameColor": "Il tuo colore",
   "hcclient.wallet.connectionRejectedError": "Hai annullato la connessione",
   "hcclient.wallet.disconnectedNotice": "Portafoglio disconnesso",
+  "hcclient.wallet.reconnectRequired": "riconnetti il tuo portafoglio per firmare questa transazione",
   "hcclient.wallet.signRejectedError": "Hai annullato l'accesso",
   "hcclient.wallet.tokenSent": "Transazione riuscita!",
   "hcclient.wallet.unknownError": "Portafoglio sconosciuto",

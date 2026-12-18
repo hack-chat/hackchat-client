@@ -234,6 +234,7 @@
   "hcclient.generic.usernameColor": "Renginiz",
   "hcclient.wallet.connectionRejectedError": "Bağlantıyı iptal ettiniz",
   "hcclient.wallet.disconnectedNotice": "Cüzdan bağlantısı kesildi",
+  "hcclient.wallet.reconnectRequired": "bu işlemi imzalamak için cüzdanınızı yeniden bağlayın",
   "hcclient.wallet.signRejectedError": "Oturum açmayı iptal ettiniz",
   "hcclient.wallet.tokenSent": "İşlem başarılı!",
   "hcclient.wallet.unknownError": "Cüzdan bilinmiyor",

@@ -90,8 +90,49 @@ const hcClient = new Client({
 
 window.hcClient = hcClient;
 
-let waitingOnSIW = false;
-let currentSiwAddress = null;
+// SIW state: 'idle' | 'requesting' | 'signing' | 'submitting' | 'verified'
+let siwState = 'idle';
+let connectedAccount = null; // { name, address }
+let verifiedWalletAddress = null;
+let pendingSignature = null; // { signature, signedMessage }
+
+const isSocketReadyForWallet = () => {
+  const ws = hcClient.ws?.connection?.ws;
+  const isOpen = Boolean(ws && ws.readyState === 1);
+  const hasChannels = Boolean(
+    hcClient.myUser &&
+    hcClient.myUser.channels &&
+    hcClient.myUser.channels.size > 0,
+  );
+  return isOpen && hasChannels;
+};
+
+const syncWalletWithServer = () => {
+  if (!isSocketReadyForWallet()) {
+    return;
+  }
+
+  if (siwState === 'submitting' && pendingSignature) {
+    const { signature, signedMessage } = pendingSignature;
+    pendingSignature = null;
+    hcClient.sendSignature(signature, signedMessage);
+    return;
+  }
+
+  if (!connectedAccount) {
+    return;
+  }
+
+  if (verifiedWalletAddress === connectedAccount.address) {
+    siwState = 'verified';
+    return;
+  }
+
+  if (siwState === 'idle') {
+    siwState = 'requesting';
+    hcClient.requestSiw(connectedAccount.name, connectedAccount.address);
+  }
+};
 
 let cachedUsernameForRegex = null;
 let mentionRegex = null;
@@ -99,6 +140,8 @@ const escapeRegExp = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export function* handleIncomingSignRequest(action) {
   const { wallet, message } = action;
+  siwState = 'signing';
+
   const isMobile =
     /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(
       navigator.userAgent,
@@ -113,7 +156,13 @@ export function* handleIncomingSignRequest(action) {
 
 function initWebsocket() {
   return eventChannel((emitter) => {
-    const onError = () => emitter({ type: CONNECTION_ERROR, data: {} });
+    const onError = () => {
+      if (siwState === 'requesting') {
+        siwState = 'idle';
+      }
+
+      return emitter({ type: CONNECTION_ERROR, data: {} });
+    };
 
     const onConnected = () => {
       hcClient.getChannels();
@@ -241,8 +290,8 @@ function initWebsocket() {
       emitter({
         type: GOT_CAPTCHA,
         data: {
-          channel: payload.captchaData.channel,
-          text: payload.captchaData.text,
+          channel: payload.channel,
+          text: payload.text,
         },
       });
 
@@ -330,7 +379,7 @@ function initWebsocket() {
             username: payload.from.username,
             usertrip: payload.from.usertrip,
             flair: payload.from.flair,
-            effect: payload.to.effect,
+            effect: payload.from.effect,
           },
           fromMe: payload.fromMe,
           to: {
@@ -398,7 +447,7 @@ function initWebsocket() {
           from: {
             nickColor: payload.from.nickColor,
             flair: payload.from.flair,
-            effect: payload.effect,
+            effect: payload.from.effect,
             userid: payload.from.userid,
             username: payload.from.username,
             usertrip: payload.from.usertrip,
@@ -448,6 +497,7 @@ function initWebsocket() {
           restored: payload.restored,
           token: payload.token,
           channels: payload.channels,
+          wallet: payload.wallet,
         },
       });
 
@@ -455,7 +505,7 @@ function initWebsocket() {
       emitter({
         type: GOT_PASSWORD_REQ,
         data: {
-          channel: payload.passwordReqData.channel,
+          channel: payload.channel,
         },
       });
 
@@ -601,29 +651,56 @@ export default function* communicationProviderSaga() {
   });
 
   yield takeLatest(SET_ACCOUNT, (action) => {
-    if (currentSiwAddress === action.account.address) {
+    const nextAccount = action.account;
+    if (!nextAccount || !nextAccount.address) return;
+
+    if (
+      connectedAccount &&
+      connectedAccount.address === nextAccount.address &&
+      siwState !== 'idle'
+    ) {
       return;
     }
 
-    currentSiwAddress = action.account.address;
-    waitingOnSIW = true;
-    hcClient.requestSiw(action.account.name, action.account.address);
+    connectedAccount = {
+      name: nextAccount.name,
+      address: nextAccount.address,
+    };
+
+    if (verifiedWalletAddress === nextAccount.address) {
+      siwState = 'verified';
+      pendingSignature = null;
+      return;
+    }
+
+    siwState = 'idle';
+    pendingSignature = null;
+    syncWalletWithServer();
   });
 
   yield takeLatest(SIGN_MESSAGE_SUCCESS, (action) => {
-    if (waitingOnSIW === false) return;
+    if (siwState !== 'signing' && siwState !== 'requesting') return;
 
-    waitingOnSIW = false;
-    hcClient.sendSignature(action.signature, action.signedMessage);
+    siwState = 'submitting';
+    pendingSignature = {
+      signature: action.signature,
+      signedMessage: action.signedMessage,
+    };
+
+    syncWalletWithServer();
   });
 
   yield takeLatest(SIGN_MESSAGE_FAILURE, () => {
-    waitingOnSIW = false;
-    currentSiwAddress = null;
+    siwState = 'idle';
+    connectedAccount = null;
+    pendingSignature = null;
   });
 
   yield takeLatest(DISCONNECT_WALLET, () => {
-    currentSiwAddress = null;
+    siwState = 'idle';
+    connectedAccount = null;
+    verifiedWalletAddress = null;
+    pendingSignature = null;
     hcClient.disconnectWallet();
   });
 
@@ -745,14 +822,37 @@ export default function* communicationProviderSaga() {
       );
     }
 
-    if (action.type === SESSION_READY && action.data.restored === true) {
-      const currentUrlChannel = window.location.search.substring(1);
-      const activeChannels = action.data.channels || [];
+    if (action.type === SESSION_READY) {
+      if (typeof action.data.wallet !== 'undefined') {
+        verifiedWalletAddress = action.data.wallet || null;
 
-      if (currentUrlChannel && !activeChannels.includes(currentUrlChannel)) {
-        window.history.replaceState(null, '', '/');
-        window.dispatchEvent(new Event('popstate'));
+        if (
+          verifiedWalletAddress &&
+          connectedAccount &&
+          connectedAccount.address === verifiedWalletAddress
+        ) {
+          siwState = 'verified';
+          pendingSignature = null;
+        } else if (!verifiedWalletAddress && siwState === 'verified') {
+          siwState = 'idle';
+        }
       }
+
+      if (action.data.restored === true) {
+        const currentUrlChannel = window.location.search.substring(1);
+        const activeChannels = action.data.channels || [];
+
+        if (currentUrlChannel && !activeChannels.includes(currentUrlChannel)) {
+          window.history.replaceState(null, '', '/');
+          window.dispatchEvent(new Event('popstate'));
+        }
+      }
+
+      syncWalletWithServer();
+    }
+
+    if (action.type === JOINED_CHANNEL) {
+      syncWalletWithServer();
     }
   }
 }

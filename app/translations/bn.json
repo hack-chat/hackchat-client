@@ -234,6 +234,7 @@
   "hcclient.generic.usernameColor": "আপনার রং",
   "hcclient.wallet.connectionRejectedError": "আপনি সংযোগ বাতিল করেছেন",
   "hcclient.wallet.disconnectedNotice": "ওয়ালেট সংযোগ বিচ্ছিন্ন",
+  "hcclient.wallet.reconnectRequired": "এই লেনদেন স্বাক্ষর করতে আপনার ওয়ালেট পুনরায় সংযুক্ত করুন",
   "hcclient.wallet.signRejectedError": "আপনি সাইন ইন বাতিল করেছেন",
   "hcclient.wallet.tokenSent": "লেনদেন সফল!",
   "hcclient.wallet.unknownError": "অজানা ওয়ালেট",

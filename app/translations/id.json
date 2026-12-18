@@ -234,6 +234,7 @@
   "hcclient.generic.usernameColor": "Warna Anda",
   "hcclient.wallet.connectionRejectedError": "Anda membatalkan koneksi",
   "hcclient.wallet.disconnectedNotice": "Dompet terputus",
+  "hcclient.wallet.reconnectRequired": "hubungkan kembali dompet Anda untuk menandatangani transaksi ini",
   "hcclient.wallet.signRejectedError": "Anda membatalkan proses masuk",
   "hcclient.wallet.tokenSent": "Transaksi berhasil!",
   "hcclient.wallet.unknownError": "Dompet tidak diketahui",

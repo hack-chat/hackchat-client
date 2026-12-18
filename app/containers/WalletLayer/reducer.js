@@ -3,6 +3,7 @@
  */
 
 import { produce } from 'immer';
+import { SESSION_READY } from 'containers/CommunicationProvider/constants';
 import {
   REMOVE_WALLET,
   PAYMENT_SENT,
@@ -14,11 +15,13 @@ import {
   SET_AUTH_TOKEN,
   SET_PENDING_SIGN_REQUEST,
   SIGN_MESSAGE_REQUEST,
+  SIGN_MESSAGE_FAILURE,
 } from './constants';
 
 export const initialState = {
   connectedTo: false,
   connectedAccount: false,
+  verifiedWallet: false,
   uiWallets: [],
   recentPayments: [],
   waitingOnWallet: false,
@@ -38,16 +41,20 @@ const walletLayerReducer = (state = initialState, action) =>
       case DISCONNECT_SUCCESS:
         draft.connectedTo = false;
         draft.connectedAccount = false;
+        draft.verifiedWallet = false;
+        draft.pendingSignRequest = false;
+        draft.waitingOnWallet = false;
         break;
       case WALLETS_SETTLED:
         draft.uiWallets = action.wallets;
         break;
       case REMOVE_WALLET:
-        // console.log('lost wallet', action.wallet);
-        // draft.uiWallets
+        draft.uiWallets = draft.uiWallets.filter(
+          (w) => w.name !== action.wallet.name,
+        );
         break;
       case PAYMENT_SENT:
-        draft.recentPayments.push(action.details);
+        draft.recentPayments.push(action.signature || action.details);
         break;
       case SET_ACCOUNT:
         draft.connectedAccount = action.account;
@@ -60,6 +67,20 @@ const walletLayerReducer = (state = initialState, action) =>
         break;
       case SIGN_MESSAGE_REQUEST:
         draft.pendingSignRequest = false;
+        break;
+      case SIGN_MESSAGE_FAILURE:
+        draft.pendingSignRequest = false;
+        draft.waitingOnWallet = false;
+        break;
+      case SESSION_READY:
+        if (action.data && typeof action.data.wallet !== 'undefined') {
+          draft.verifiedWallet = action.data.wallet || false;
+          if (action.data.wallet) {
+            draft.pendingSignRequest = false;
+          }
+        }
+        break;
+      default:
         break;
     }
   });

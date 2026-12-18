@@ -97,7 +97,7 @@ function createMobileWalletAdapterStandardMock() {
     appIdentity: {
       name: 'HackChat',
       uri: window.location.origin,
-      icon: 'favicon.ico',
+      icon: '/favicon.ico',
     },
     authorizationResultCache: createDefaultAuthorizationResultCache(),
     cluster: 'mainnet-beta',
@@ -248,8 +248,8 @@ function* performTransaction(action) {
     yield put({
       type: SHOW_TOAST,
       payload: {
-        message: messages.unknownError,
-        type: 'error',
+        message: messages.reconnectRequired,
+        type: 'warn',
       },
     });
     return;
@@ -518,17 +518,15 @@ function* connectWalletSaga(action) {
   }
 }
 
-function* disconnectWalletSaga() {
+function* disconnectWalletSaga(action = {}) {
   const { activeWallet } = WALLET_CACHE;
 
-  if (!activeWallet) {
-    return;
-  }
-
   try {
-    const disconnectFeature = activeWallet.features[StandardDisconnect];
-    if (disconnectFeature) {
-      yield apply(activeWallet, disconnectFeature.disconnect, []);
+    if (activeWallet && !action.skipProviderDisconnect) {
+      const disconnectFeature = activeWallet.features[StandardDisconnect];
+      if (disconnectFeature) {
+        yield apply(activeWallet, disconnectFeature.disconnect, []);
+      }
     }
   } catch (e) {
     // eslint-disable-next-line no-console
@@ -539,25 +537,33 @@ function* disconnectWalletSaga() {
     WALLET_CACHE.activeAccount = null;
 
     yield put({ type: WAITING_ON_WALLET, waiting: false });
-
     yield put(setAuthToken(null));
-    yield put({
-      type: DISCONNECT_SUCCESS,
-      wallet: {
+
+    let disconnectedWallet = null;
+    if (activeWallet) {
+      disconnectedWallet = {
         chains: activeWallet.chains,
         accounts: [],
         name: activeWallet.name,
         icon: activeWallet.icon,
         version: activeWallet.version,
-      },
-    });
+      };
+    }
+
     yield put({
-      type: SHOW_TOAST,
-      payload: {
-        message: messages.disconnectedNotice,
-        type: 'warn',
-      },
+      type: DISCONNECT_SUCCESS,
+      wallet: disconnectedWallet,
     });
+
+    if (!action.silent) {
+      yield put({
+        type: SHOW_TOAST,
+        payload: {
+          message: messages.disconnectedNotice,
+          type: 'warn',
+        },
+      });
+    }
   }
 }
 
@@ -566,8 +572,12 @@ function* signMessageSaga(action) {
   const { activeWallet, activeAccount } = WALLET_CACHE;
 
   if (!activeWallet || !activeAccount) {
+    yield put({ type: SIGN_MESSAGE_FAILURE });
+    yield put({ type: WAITING_ON_WALLET, waiting: false });
     return;
   }
+
+  yield put({ type: WAITING_ON_WALLET, waiting: true });
 
   try {
     const signMessageFeature = activeWallet.features[SolanaSignMessage];
@@ -590,6 +600,7 @@ function* signMessageSaga(action) {
     const { signature: signatureBytes } = signOutput;
     const signature = bs58.encode(signatureBytes);
 
+    yield put({ type: WAITING_ON_WALLET, waiting: false });
     yield put({
       type: SIGN_MESSAGE_SUCCESS,
       signature,
@@ -599,8 +610,15 @@ function* signMessageSaga(action) {
     // eslint-disable-next-line no-console
     console.error('signing error:', err);
 
-    yield put({ type: DISCONNECT_WALLET, name: activeWallet.name });
+    const isMwa = activeWallet.name === 'Mobile Wallet Adapter';
+
     yield put({ type: SIGN_MESSAGE_FAILURE });
+    yield put({
+      type: DISCONNECT_WALLET,
+      name: activeWallet.name,
+      skipProviderDisconnect: isMwa,
+      silent: true,
+    });
     yield put({ type: WAITING_ON_WALLET, waiting: false });
 
     if (

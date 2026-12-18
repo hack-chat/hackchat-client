@@ -234,6 +234,7 @@
   "hcclient.generic.usernameColor": "आपका रंग",
   "hcclient.wallet.connectionRejectedError": "आपने कनेक्शन रद्द कर दिया",
   "hcclient.wallet.disconnectedNotice": "वॉलेट डिस्कनेक्ट हो गया",
+  "hcclient.wallet.reconnectRequired": "इस लेनदेन पर हस्ताक्षर करने के लिए अपना वॉलेट फिर से कनेक्ट करें",
   "hcclient.wallet.signRejectedError": "आपने साइन इन रद्द कर दिया",
   "hcclient.wallet.tokenSent": "लेन-देन सफल!",
   "hcclient.wallet.unknownError": "वॉलेट अज्ञात",

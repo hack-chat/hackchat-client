@@ -15,6 +15,10 @@ export default defineMessages({
     id: `${scope}.disconnectedNotice`,
     defaultMessage: 'wallet disconnected',
   },
+  reconnectRequired: {
+    id: `${scope}.reconnectRequired`,
+    defaultMessage: 'reconnect your wallet to sign this transaction',
+  },
   signRejectedError: {
     id: `${scope}.signRejectedError`,
     defaultMessage: 'you canceled the sign in',

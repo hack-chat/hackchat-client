@@ -234,6 +234,7 @@
   "hcclient.generic.usernameColor": "Το χρώμα σου",
   "hcclient.wallet.connectionRejectedError": "Ακυρώσατε τη σύνδεση",
   "hcclient.wallet.disconnectedNotice": "Το πορτοφόλι αποσυνδέθηκε",
+  "hcclient.wallet.reconnectRequired": "επανασυνδέστε το πορτοφόλι σας για να υπογράψετε αυτή τη συναλλαγή",
   "hcclient.wallet.signRejectedError": "Ακυρώσατε τη σύνδεση",
   "hcclient.wallet.tokenSent": "Επιτυχία συναλλαγής!",
   "hcclient.wallet.unknownError": "Άγνωστο πορτοφόλι",

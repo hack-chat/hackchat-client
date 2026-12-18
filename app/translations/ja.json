@@ -234,6 +234,7 @@
   "hcclient.generic.usernameColor": "あなたの色",
   "hcclient.wallet.connectionRejectedError": "接続をキャンセルしました",
   "hcclient.wallet.disconnectedNotice": "ウォレットを切断しました",
+  "hcclient.wallet.reconnectRequired": "このトランザクションに署名するにはウォレットを再接続してください",
   "hcclient.wallet.signRejectedError": "サインインをキャンセルしました",
   "hcclient.wallet.tokenSent": "取引成功！",
   "hcclient.wallet.unknownError": "不明なウォレット",

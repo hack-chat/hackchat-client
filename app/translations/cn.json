@@ -234,6 +234,7 @@
   "hcclient.generic.usernameColor": "你的颜色",
   "hcclient.wallet.connectionRejectedError": "您取消了连接",
   "hcclient.wallet.disconnectedNotice": "钱包已断开连接",
+  "hcclient.wallet.reconnectRequired": "请重新连接您的钱包以签署此交易",
   "hcclient.wallet.signRejectedError": "您取消了登录",
   "hcclient.wallet.tokenSent": "交易成功！",
   "hcclient.wallet.unknownError": "未知钱包",

@@ -234,6 +234,7 @@
   "hcclient.generic.usernameColor": "رنگ شما",
   "hcclient.wallet.connectionRejectedError": "شما اتصال را لغو کردید",
   "hcclient.wallet.disconnectedNotice": "کیف پول قطع شد",
+  "hcclient.wallet.reconnectRequired": "کیف پول خود را برای امضای این تراکنش دوباره متصل کنید",
   "hcclient.wallet.signRejectedError": "شما ورود را لغو کردید",
   "hcclient.wallet.tokenSent": "تراکنش موفق!",
   "hcclient.wallet.unknownError": "کیف پول ناشناخته",

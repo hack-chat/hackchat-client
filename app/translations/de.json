@@ -234,6 +234,7 @@
   "hcclient.generic.usernameColor": "Deine Farbe",
   "hcclient.wallet.connectionRejectedError": "Du hast die Verbindung abgebrochen",
   "hcclient.wallet.disconnectedNotice": "Wallet getrennt",
+  "hcclient.wallet.reconnectRequired": "verbinde deine Wallet erneut, um diese Transaktion zu signieren",
   "hcclient.wallet.signRejectedError": "Du hast die Anmeldung abgebrochen",
   "hcclient.wallet.tokenSent": "Transaktion erfolgreich!",
   "hcclient.wallet.unknownError": "Wallet unbekannt",

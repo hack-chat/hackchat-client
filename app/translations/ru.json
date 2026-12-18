@@ -234,6 +234,7 @@
   "hcclient.generic.usernameColor": "Ваш цвет",
   "hcclient.wallet.connectionRejectedError": "Вы отменили соединение",
   "hcclient.wallet.disconnectedNotice": "Кошелек отключен",
+  "hcclient.wallet.reconnectRequired": "переподключите кошелёк, чтобы подписать эту транзакцию",
   "hcclient.wallet.signRejectedError": "Вы отменили вход в систему",
   "hcclient.wallet.tokenSent": "Успешная транзакция!",
   "hcclient.wallet.unknownError": "Неизвестный кошелек",

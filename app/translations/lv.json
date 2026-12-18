@@ -234,6 +234,7 @@
   "hcclient.generic.usernameColor": "UR C0L0R",
   "hcclient.wallet.connectionRejectedError": "U C4NC3L3D K0NN3C710N",
   "hcclient.wallet.disconnectedNotice": "W4LL37 D15C0NN3C73D",
+  "hcclient.wallet.reconnectRequired": "R3C0NN3C7 Y0UR W4LL37 70 51GN 7H15 7R4N54C710N",
   "hcclient.wallet.signRejectedError": "U C4NC3L3D 519N 1N",
   "hcclient.wallet.tokenSent": "7R4N54C710N 5UCC355!",
   "hcclient.wallet.unknownError": "UNKN0WN W4LL37",

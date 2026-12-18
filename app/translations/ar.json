@@ -234,6 +234,7 @@
   "hcclient.generic.usernameColor": "اللون الخاص بك",
   "hcclient.wallet.connectionRejectedError": "لقد قمت بإلغاء الاتصال",
   "hcclient.wallet.disconnectedNotice": "تم قطع اتصال المحفظة",
+  "hcclient.wallet.reconnectRequired": "أعد ربط محفظتك لتوقيع هذه المعاملة",
   "hcclient.wallet.signRejectedError": "لقد قمت بإلغاء تسجيل الدخول",
   "hcclient.wallet.tokenSent": "نجاح المعاملة!",
   "hcclient.wallet.unknownError": "المحفظة غير معروفة",
